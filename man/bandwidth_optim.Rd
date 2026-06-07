@@ -9,7 +9,8 @@ bandwidth_optim(
   criterion = c("lscv", "lcv"),
   kernel = c("Wishart", "smlnorm", "smnorm"),
   tol = 1e-04,
-  h = 1L
+  h = 1L,
+  bounds = c(1e-04, 10)
 )
 }
 \arguments{
@@ -22,6 +23,8 @@ bandwidth_optim(
 \item{tol}{double, tolerance of optimization (root search)}
 
 \item{h}{lag step for consideration of observations, for the case \code{criterion=lscv}}
+
+\item{bounds}{vector of length 2 containing the bounds for the search}
 }
 \value{
 double, the optimal bandwidth up to \code{tol}
@@ -29,4 +32,11 @@ double, the optimal bandwidth up to \code{tol}
 \description{
 Given a sample of positive definite matrices,
 perform numerical maximization of the \code{h}-block least square (\code{lscv}) or leave-one-out likelihood (\code{lcv}) cross-validation criteria using a root search.
+}
+\examples{
+x <- simu_rdens(n = 100, model = 3, d = 3)
+bandwidth_optim(x = x,
+ criterion = "lscv",
+ kernel = "Wishart",
+ h = 2L)
 }

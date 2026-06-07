@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Leo Belzile" />
+
+<meta name="date" content="2026-06-06" />
+
+<title>Overview of the ksm package</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Overview of the ksm package</h1>
+<h4 class="author">Leo Belzile</h4>
+<h4 class="date">2026-06-06</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#evaluation-of-the-kernel-and-bandwidth-optimization" id="toc-evaluation-of-the-kernel-and-bandwidth-optimization">Evaluation
+of the kernel and bandwidth optimization</a></li>
+<li><a href="#integrating-over-positive-definite-matrices" id="toc-integrating-over-positive-definite-matrices">Integrating over
+positive definite matrices</a></li>
+</ul>
+</div>
+
+<p>The <code>ksm</code> package provides functionalities for the kernel
+density estimation for random symmetric positive definite matrices. It
+provides C++ wrappers for estimating the density, with additional
+functionalities for estimating the optimal bandwidth according to the
+least square cross validation (LSCV) and the leave-one-out cross (LCV)
+validation criteria. Three kernels are implemented: the Gaussian
+(<code>smnorm</code>), log-Gaussian (<code>smlnorm</code>) and Wishart
+(<code>Wishart</code>).</p>
+<div id="evaluation-of-the-kernel-and-bandwidth-optimization" class="section level2">
+<h2>Evaluation of the kernel and bandwidth optimization</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2025</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(ksm)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; Attaching package: &#39;ksm&#39;</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; The following object is masked from &#39;package:stats&#39;:</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;     rWishart</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="dv">4</span><span class="dt">L</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co"># Equicorrelation matrix</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">rep</span>(<span class="fl">0.5</span>, d)) <span class="sc">+</span> <span class="fu">matrix</span>(<span class="fl">0.5</span>, d, d)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co"># Generate simulated data from an inverse Wishart (d by d by n array).</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>samp <span class="ot">&lt;-</span> <span class="fu">rinvWishart</span>(<span class="at">n =</span> <span class="dv">100</span>, <span class="at">df =</span> <span class="dv">10</span>, S)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="fu">dim</span>(samp)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt; [1]   4   4 100</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co"># Optimize the bandwidth for kernel using leave-one-out cross validation</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">bandwidth_optim</span>(</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>  <span class="at">x =</span> samp, </span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="st">&quot;smlnorm&quot;</span>, </span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>  <span class="at">criterion =</span> <span class="st">&quot;lcv&quot;</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co"># Evaluate kernel with a new psd matrix data point</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>newsamp <span class="ot">&lt;-</span> <span class="fu">rinvWishart</span>(<span class="at">n =</span> <span class="dv">2</span>, <span class="at">df =</span> <span class="dv">10</span>, <span class="at">S =</span> S)</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co"># Kernel density (default to log scale)</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="fu">kdens_symmat</span>(</span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a>  <span class="at">x =</span> newsamp, </span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a>  <span class="at">xs =</span> samp, </span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="st">&quot;smlnorm&quot;</span>, </span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a>  <span class="at">b =</span> b)</span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="co">#&gt; [1] 15.710544  3.460046</span></span></code></pre></div>
+<p>We can also consider stationary data and exclude observations at lag
+<span class="math inline">\(h\)</span> to account for serial dependence.
+This is illustrated below with a time series of realized variance
+covariance matrix between two assets over 250 days.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(realvar, <span class="at">package =</span> <span class="st">&quot;ksm&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">dim</span>(realvar)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; [1]   2   2 250</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Select suitable lag for least square cross validation</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fu">dim</span>(realvar)[<span class="dv">3</span>]<span class="sc">^</span><span class="fl">0.25</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># Calculate optimal bandwidth</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>bopt <span class="ot">&lt;-</span> <span class="fu">bandwidth_optim</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">x =</span> realvar, </span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="st">&quot;Wishart&quot;</span>, </span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">criterion =</span> <span class="st">&quot;lscv&quot;</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">h =</span> h)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co"># Evaluate at multiple values of bandwidth</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>bseq <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.5</span> <span class="sc">*</span> bopt, <span class="dv">2</span> <span class="sc">*</span> bopt, <span class="at">length.out =</span> <span class="dv">101</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>lscv <span class="ot">&lt;-</span> ksm<span class="sc">::</span><span class="fu">lscv_kdens_symmat</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  <span class="at">x =</span> realvar, </span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>  <span class="at">b =</span> bseq, </span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="at">h =</span> h, </span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="st">&quot;Wishart&quot;</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="fu">with</span>(lscv, </span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>     <span class="fu">plot</span>(<span class="at">x =</span> b, </span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>          <span class="at">y =</span> lscv,</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>          <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, </span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>          <span class="at">panel.first =</span> {</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>            <span class="fu">abline</span>(<span class="at">v =</span> bopt, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;grey&quot;</span>)</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>            },</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>          <span class="at">xlab =</span> <span class="st">&quot;bandwidth&quot;</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>          <span class="at">ylab =</span> <span class="st">&quot;least square cross validation&quot;</span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>          )</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>     )</span></code></pre></div>
+<p><img role="img" aria-label src="data:image/png;base64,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" alt style="display: block; margin: auto;" /></p>
+</div>
+<div id="integrating-over-positive-definite-matrices" class="section level2">
+<h2>Integrating over positive definite matrices</h2>
+<p>We can also make integration in dimensions <span class="math inline">\(d \in \{2, 3\}\)</span> to evaluate numerically
+the performance of kernels on simulated data. The function
+<code>integrate_spd</code> performs a transformation of inputs for
+numerical integration with routines from the <code>cubature</code>
+package. This is useful for checking correct implementation: below, we
+check that the density of a Wishart integrates to unity over the space
+of positive definite matrices.</p>
+<p>Different methods for integration are provided: we recommend in
+particular <code>cuhre</code>, <code>suave</code> or
+<code>hcubature</code>. The <code>lb</code> argument controls the
+smaller value for the eigenvalues, which sometimes returns matrices that
+are close to being non-positive definite. If such an error mistake
+arises, consider setting <code>lb</code> to a small value.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Check that Wishart density integrates to unity</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>(int <span class="ot">&lt;-</span> <span class="fu">integrate_spd</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">dim =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">neval =</span> <span class="fl">1e5</span>L,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">f =</span> <span class="cf">function</span>(x, S){</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>   <span class="fu">dWishart</span>(x, <span class="at">df =</span> <span class="dv">10</span>, <span class="at">S =</span> S, <span class="at">log =</span> <span class="cn">FALSE</span>)},</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">S =</span> <span class="fu">diag</span>(<span class="dv">2</span>),<span class="at">lb =</span> <span class="dv">0</span>, <span class="at">method =</span> <span class="st">&quot;hcubature&quot;</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; $integral</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; [1] 0.9999433</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; $error</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; [1] 0.0009986894</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; $neval</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; [1] 30723</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; $returnCode</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(int<span class="sc">$</span>integral, <span class="dv">1</span>, <span class="at">tol =</span> <span class="dv">2</span><span class="sc">*</span>int<span class="sc">$</span>error))</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The main use for the <code>integrate_spd</code> function is to
+calculate the integrated squared error for data simulated from some
+density. We do this here for different models that generate independent
+and identically distributed matrices from a mixture of Wishart
+densities. The function here relies on predefined models from functions
+<code>simu_rdens</code> and <code>simu_fdens</code> used in the
+simulation studies of the paper for the independent and identically
+distributed scenario.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Integrated squared error</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>ISE <span class="ot">&lt;-</span> <span class="cf">function</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  S,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  x,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  bandwidth,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">model =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="fu">c</span>(<span class="st">&quot;Wishart&quot;</span>, <span class="st">&quot;smlnorm&quot;</span>, <span class="st">&quot;smnorm&quot;</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  ...</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>) {</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  model <span class="ot">&lt;-</span> <span class="fu">match.arg</span>(<span class="fu">as.character</span>(model), <span class="at">choices =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  kernel <span class="ot">&lt;-</span> <span class="fu">match.arg</span>(kernel)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  dim <span class="ot">&lt;-</span> <span class="fu">ncol</span>(x)</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  <span class="co"># Compute the squared difference between the kernel and the target density</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  (</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>    ksm<span class="sc">::</span><span class="fu">kdens_symmat</span>(</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>      <span class="at">x =</span> S,</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>      <span class="at">xs =</span> x,</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>      <span class="at">b =</span> bandwidth,</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>      <span class="at">kernel =</span> kernel,</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>      <span class="at">log =</span> <span class="cn">FALSE</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>    ) <span class="sc">-</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>      ksm<span class="sc">::</span><span class="fu">simu_fdens</span>(S, <span class="at">model =</span> model, <span class="at">d =</span> dim)</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>  )<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>}</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co"># Calculate numerical integral</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="dv">2</span><span class="dt">L</span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>xs <span class="ot">&lt;-</span> <span class="fu">simu_rdens</span>(<span class="at">n =</span> <span class="dv">100</span>, <span class="at">model =</span> <span class="dv">2</span>, <span class="at">d =</span> d)</span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">bandwidth_optim</span>(</span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a>  <span class="at">x =</span> xs, </span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a>  <span class="at">criterion =</span> <span class="st">&quot;lcv&quot;</span>, </span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="st">&quot;smnorm&quot;</span>)</span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co"># Computing ISE</span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="fu">ISE</span>(</span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a>  <span class="at">S =</span> xs[,,<span class="dv">1</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>], </span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a>  <span class="at">x =</span> xs, </span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a>  <span class="at">bandwidth =</span> b, </span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a>  <span class="at">model =</span> <span class="dv">2</span>, </span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a>  <span class="at">kernel =</span> <span class="st">&quot;smnorm&quot;</span>)</span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt; [1] 8.525459e-05</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co"># Next integrate over the space of psd matrices</span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a>ISE_int <span class="ot">&lt;-</span> <span class="fu">try</span>(</span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a>            ksm<span class="sc">::</span><span class="fu">integrate_spd</span>(</span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a>              <span class="at">f =</span> <span class="cf">function</span>(S) {</span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a>                <span class="fu">ISE</span>(</span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a>                  S,</span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a>                  <span class="at">x =</span> xs,</span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a>                  <span class="at">kernel =</span> <span class="st">&quot;smnorm&quot;</span>,  <span class="co"># (only for lcv)</span></span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a>                  <span class="at">bandwidth =</span> b,</span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a>                  <span class="at">model =</span> <span class="dv">2</span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a>                )</span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a>              },</span>
+<span id="cb4-53"><a href="#cb4-53" tabindex="-1"></a>              <span class="at">dim =</span> d,</span>
+<span id="cb4-54"><a href="#cb4-54" tabindex="-1"></a>              <span class="at">method =</span> <span class="st">&quot;hcubature&quot;</span>,</span>
+<span id="cb4-55"><a href="#cb4-55" tabindex="-1"></a>              <span class="at">lb =</span> <span class="dv">0</span>,</span>
+<span id="cb4-56"><a href="#cb4-56" tabindex="-1"></a>              <span class="at">ub =</span> <span class="cn">Inf</span>,</span>
+<span id="cb4-57"><a href="#cb4-57" tabindex="-1"></a>              <span class="at">neval =</span> <span class="fl">1e6</span>L</span>
+<span id="cb4-58"><a href="#cb4-58" tabindex="-1"></a>            ),</span>
+<span id="cb4-59"><a href="#cb4-59" tabindex="-1"></a>            <span class="at">silent =</span> <span class="cn">TRUE</span></span>
+<span id="cb4-60"><a href="#cb4-60" tabindex="-1"></a>          )</span>
+<span id="cb4-61"><a href="#cb4-61" tabindex="-1"></a>ISE_int</span>
+<span id="cb4-62"><a href="#cb4-62" tabindex="-1"></a><span class="co">#&gt; $integral</span></span>
+<span id="cb4-63"><a href="#cb4-63" tabindex="-1"></a><span class="co">#&gt; [1] 0.002425163</span></span>
+<span id="cb4-64"><a href="#cb4-64" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-65"><a href="#cb4-65" tabindex="-1"></a><span class="co">#&gt; $error</span></span>
+<span id="cb4-66"><a href="#cb4-66" tabindex="-1"></a><span class="co">#&gt; [1] 2.42419e-06</span></span>
+<span id="cb4-67"><a href="#cb4-67" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-68"><a href="#cb4-68" tabindex="-1"></a><span class="co">#&gt; $neval</span></span>
+<span id="cb4-69"><a href="#cb4-69" tabindex="-1"></a><span class="co">#&gt; [1] 66561</span></span>
+<span id="cb4-70"><a href="#cb4-70" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-71"><a href="#cb4-71" tabindex="-1"></a><span class="co">#&gt; $returnCode</span></span>
+<span id="cb4-72"><a href="#cb4-72" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
